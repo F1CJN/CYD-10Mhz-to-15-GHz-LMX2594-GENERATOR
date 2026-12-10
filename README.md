@@ -2,6 +2,8 @@ This generator uses a 4" Cheap Yellow Display and delivers a 10Mhz to 15GHz sign
 
 Next version will have variable level output.
 
+The application compiles using Arduino IDE (put the .ino and the User-Setpup in the same folder )
+
 Have fun
 
 Alain F1CJN
