@@ -168,16 +168,7 @@ void updateValuesFromEntry() {
 }
 
 void UpdateFREQ() {
-  // The recommended sequence for changing frequencies is as:
-  // 1. Change the N-divider value.
-  // 2. Program the PLL numerator and denominator.
-  // 3. Program FCAL_EN (R0[3]) = 1.
-  // F_MIN          F_MAX             Multi    OUT_MUX   CHDIV[4:0]
-  // 7'500"000'000  15'000"000'000    1        VCO       0 div par 2
-  // 3'750"000'000   7'499"999'999    2        CH_DIV    1 div par 4
-  // 2'000"000'000   3'749"999'999    4        CH_DIV    2 div par 6
-  //
-
+  
   int VCO[11];
   char buf[13];
   snprintf(buf, sizeof(buf), "%02d%03d%03d%03d", Giga, Mega, Kilo, Hertz);
@@ -304,7 +295,7 @@ void UpdateFREQ() {
   if (Multi == 6)        // 2499 MHz
   { Reg[75] = 0x0880; }  // CHANNEL DIVIDER : 6
 
-  // PLL_N - MUST BE >= 28 ... GUARANTEED BY DESIGN
+  // PLL_N  MUST BE >= 28
   Reg[36] = entier & 0xFFFF;
   // PLL_DEN
   Reg[38] = (denominateur & 0xFFFF0000) >> 16;
@@ -423,10 +414,7 @@ void InitLMX2594() {
   for (int i = 78; i >= 0; i--) {
     WriteLMX2594(i, Reg[i]);
   }
-  // 5. Wait 100 ms.
   delay(100);
-  // 6. Program register R0 one additional time with FCAL_EN = 1 to
-  // ensure that the VCO calibration runs from a stable state.
   WriteLMX2594(0x00, (Reg[0] | 0x08));
   delay(100);
   Serial.print(" Fin Init");
@@ -612,26 +600,19 @@ else if (strcmp(lbl, "F0") == 0) {
    else {
     return;
   }
-  
-
-
-
   // Met à jour les variables Giga, Mega, Kilo, Hertz immédiatement après chaque touche
   updateValuesFromEntry();
-
   drawEntry();
 }
 
 void loop() {
   static uint32_t lastPress = 0;
   int row, col;
-
   if (millis() - lastPress > 250 && mapTouch(row, col)) {
     lastPress = millis();
     handleKey(row, col);
     uint16_t tx, ty;
     while (tft.getTouch(&tx, &ty)) delay(10);  // Attendre le relâchement du tactile
   }
-
   delay(10);
 }
